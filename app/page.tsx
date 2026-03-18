@@ -4,6 +4,8 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Users, TrendingUp, History, Play, Info, X, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import Image from 'next/image';
+import AvatarBackground from './components/AvatarBackground';
+
 
 type Mode = 'allyship' | 'growth' | 'legacy';
 
@@ -15,10 +17,10 @@ interface Slice {
   link?: string;
 }
 
-const MODES: Record<Mode, { 
-  title: string; 
+const MODES: Record<Mode, {
+  title: string;
   shortLabel: string;
-  colors: string[]; 
+  colors: string[];
   slices: Slice[];
   icon: React.ElementType;
 }> = {
@@ -28,74 +30,74 @@ const MODES: Record<Mode, {
     colors: ['#9333ea', '#7e22ce', '#6b21a8', '#581c87', '#a855f7', '#c084fc'],
     icon: History,
     slices: [
-      { 
-        label: "Ada Lovelace", 
-        title: "The First Visionary", 
+      {
+        label: "Ada Lovelace",
+        title: "The First Visionary",
         detail: "In 1843, she wrote the first algorithm for a machine. She saw that computers could do more than math—they could create.",
-        image: "https://picsum.photos/seed/ada/400/300",
+        image: "/ada-lovelace.png",
         link: "https://en.wikipedia.org/wiki/Ada_Lovelace"
       },
-      { 
-        label: "Grace Hopper", 
-        title: "The Queen of Code", 
+      {
+        label: "Grace Hopper",
+        title: "The Queen of Code",
         detail: "A Navy Rear Admiral who invented the first compiler. She famously said, \"It's easier to ask forgiveness than permission.\"",
-        image: "https://picsum.photos/seed/grace/400/300",
+        image: "/grace-m-hopper.jpg",
         link: "https://en.wikipedia.org/wiki/Grace_Hopper"
       },
-      { 
-        label: "Katherine Johnson", 
-        title: "The Human Computer", 
+      {
+        label: "Katherine Johnson",
+        title: "The Human Computer",
         detail: "Her orbital calculations for NASA were critical to the first U.S. spaceflights. She broke racial and gender lines in STEM.",
-        image: "https://picsum.photos/seed/katherine/400/300",
+        image: "/katherine-johnson.jpg",
         link: "https://en.wikipedia.org/wiki/Katherine_Johnson"
       },
-      { 
-        label: "Hedy Lamarr", 
-        title: "The Frequency Hopper", 
+      {
+        label: "Hedy Lamarr",
+        title: "The Frequency Hopper",
         detail: "Beyond her film fame, she co-invented the technology that paved the way for modern Wi-Fi, Bluetooth, and GPS.",
-        image: "https://picsum.photos/seed/hedy/400/300",
+        image: "/hedy-lamarr.jpg",
         link: "https://en.wikipedia.org/wiki/Hedy_Lamarr"
       },
-      { 
-        label: "Reshma Saujani", 
-        title: "The Pipeline Builder", 
+      {
+        label: "Reshma Saujani",
+        title: "The Pipeline Builder",
         detail: "Founder of Girls Who Code. She shifted the narrative from \"perfection\" to \"bravery\" for thousands of young developers.",
-        image: "https://picsum.photos/seed/reshma/400/300",
+        image: "/reshma-saujani.jpg",
         link: "https://en.wikipedia.org/wiki/Reshma_Saujani"
       },
-      { 
-        label: "Radia Perlman", 
-        title: "Mother of Internet", 
+      {
+        label: "Radia Perlman",
+        title: "Mother of Internet",
         detail: "She invented the Spanning Tree Protocol (STP), fundamental to how network bridges work and the internet functions today.",
-        image: "https://picsum.photos/seed/radia/400/300",
+        image: "/radia-perlman.jpg",
         link: "https://en.wikipedia.org/wiki/Radia_Perlman"
       },
-      { 
-        label: "Margaret Hamilton", 
-        title: "Apollo Code Lead", 
+      {
+        label: "Margaret Hamilton",
+        title: "Apollo Code Lead",
         detail: "She led the team that developed the onboard flight software for the Apollo space program, coining the term \"Software Engineering.\"",
-        image: "https://picsum.photos/seed/margaret/400/300",
+        image: "/margaret-hamilton.jpg",
         link: "https://en.wikipedia.org/wiki/Margaret_Hamilton_(software_engineer)"
       },
-      { 
-        label: "Fei-Fei Li", 
-        title: "The AI Ethicist", 
+      {
+        label: "Fei-Fei Li",
+        title: "The AI Ethicist",
         detail: "A pioneer in computer vision (ImageNet) who advocates for \"Human-Centered AI\" to ensure technology serves everyone fairly.",
-        image: "https://picsum.photos/seed/feifei/400/300",
+        image: "/fei-fei-li.jpg",
         link: "https://en.wikipedia.org/wiki/Fei-Fei_Li"
       },
-      { 
-        label: "Megan Smith", 
-        title: "Tech Policy Pioneer", 
+      {
+        label: "Megan Smith",
+        title: "Tech Policy Pioneer",
         detail: "As the first female U.S. CTO, she worked to dismantle \"hidden figures\" history and pushed for net neutrality and diversity.",
-        image: "https://picsum.photos/seed/megan/400/300",
+        image: "/megan-smith.jpg",
         link: "https://en.wikipedia.org/wiki/Megan_Smith"
       },
-      { 
-        label: "Dr. Bhavani Rao", 
-        title: "Equity in AI", 
+      {
+        label: "Dr. Bhavani Rao",
+        title: "Equity in AI",
         detail: "(2026 Leader) A key voice at the AI Impact Summit, ensuring AI development includes rural and underrepresented communities.",
-        image: "https://picsum.photos/seed/bhavani/400/300",
+        image: "/bhavani-rao.jpg.webp",
         link: "https://en.wikipedia.org/wiki/Bhavani_Rao"
       },
     ]
@@ -138,17 +140,6 @@ const MODES: Record<Mode, {
   }
 };
 
-const ScrollingRow = ({ direction }: { direction: 'left' | 'right' }) => {
-  const text = "#WeCoded2026 ";
-  const repeatedText = text.repeat(20);
-  return (
-    <div className="flex whitespace-nowrap overflow-hidden py-2 select-none pointer-events-none">
-      <div className={`text-7xl md:text-9xl font-black uppercase tracking-tighter text-outline ${direction === 'left' ? 'animate-scroll-left' : 'animate-scroll-right'}`}>
-        {repeatedText}
-      </div>
-    </div>
-  );
-};
 
 export default function SpinWheelPage() {
   const [mode, setMode] = useState<Mode>('legacy');
@@ -156,7 +147,7 @@ export default function SpinWheelPage() {
   const [result, setResult] = useState<Slice | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [clink, setClink] = useState(false);
-  
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const currentRotation = useRef(0);
   const lastSliceIndex = useRef(-1);
@@ -188,7 +179,7 @@ export default function SpinWheelPage() {
 
     slices.forEach((slice, i) => {
       const angle = i * sliceAngle;
-      
+
       // Draw slice
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -230,24 +221,24 @@ export default function SpinWheelPage() {
 
     setIsSpinning(true);
     setResult(null);
-    
+
     const extraSpins = 5 + getCryptoRandom() * 5;
     const randomStop = getCryptoRandom() * 360;
     const totalRotation = extraSpins * 360 + randomStop;
-    
+
     const startRotation = currentRotation.current;
     const targetRotation = startRotation + totalRotation;
-    
+
     const duration = 4000;
     const startTime = performance.now();
 
     const animate = (currentTime: number) => {
       const elapsed = currentTime - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      
+
       const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
       const currentPos = startRotation + (targetRotation - startRotation) * easeOut(progress);
-      
+
       drawWheel(currentPos);
       currentRotation.current = currentPos;
 
@@ -256,7 +247,7 @@ export default function SpinWheelPage() {
       const normalizedRotation = (currentPos % 360 + 360) % 360;
       // The pointer is at 270 degrees (top) in canvas coordinate system (0 is right)
       const currentSliceIndex = Math.floor(((360 - normalizedRotation + 270) % 360) / sliceSize);
-      
+
       if (currentSliceIndex !== lastSliceIndex.current) {
         setClink(true);
         setTimeout(() => setClink(false), 50);
@@ -290,22 +281,19 @@ export default function SpinWheelPage() {
   return (
     <main className="min-h-screen bg-[#050505] text-white flex flex-col items-center justify-center p-6 md:p-4 font-sans overflow-x-hidden relative">
       {/* Scrolling Background */}
-      <div className="absolute inset-0 overflow-hidden opacity-20 pointer-events-none z-0 flex flex-col justify-around">
-        {Array.from({ length: 10 }).map((_, i) => (
-          <ScrollingRow key={i} direction={i % 2 === 0 ? 'left' : 'right'} />
-        ))}
-      </div>
+      <AvatarBackground />
+
 
       {/* Background Glow */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div 
+        <div
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-[120px] opacity-20 transition-colors duration-1000"
           style={{ backgroundColor: currentModeData.colors[0] }}
         />
       </div>
 
       {/* Header */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         className="text-center mb-6 z-10"
@@ -319,7 +307,7 @@ export default function SpinWheelPage() {
       </motion.div>
 
       {/* Menu Bar */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="flex gap-2 p-1 bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 mb-8 z-20"
@@ -333,11 +321,10 @@ export default function SpinWheelPage() {
               key={m}
               onClick={() => changeMode(m)}
               disabled={isSpinning}
-              className={`relative flex items-center gap-2 px-6 py-3 rounded-xl transition-colors duration-300 ${
-                isActive 
-                  ? 'text-black' 
-                  : 'text-white/60 hover:text-white'
-              } ${isSpinning ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`relative flex items-center cursor-pointer gap-2 px-6 py-3 rounded-xl transition-colors duration-300 ${isActive
+                ? 'text-black'
+                : 'text-white/60 hover:text-white'
+                } ${isSpinning ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {isActive && (
                 <motion.div
@@ -357,7 +344,7 @@ export default function SpinWheelPage() {
 
       {/* Wheel Container */}
       <div className="relative w-full max-w-[500px] aspect-square flex items-center justify-center z-10">
-        
+
         {/* Pointer */}
         <div className={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 z-30 transition-transform ${clink ? 'pointer-clink' : ''}`}>
           <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -368,7 +355,7 @@ export default function SpinWheelPage() {
 
         {/* The Wheel (Canvas) */}
         <div className="relative w-full h-full rounded-full border-8 border-white/10 shadow-[0_0_50px_rgba(255,255,255,0.1)] overflow-hidden bg-[#0a0a0a]">
-          <canvas 
+          <canvas
             ref={canvasRef}
             width={1000}
             height={1000}
@@ -381,10 +368,10 @@ export default function SpinWheelPage() {
 
         {/* Central Spin Button (Desktop Only) */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 hidden md:block">
-          <button 
+          <button
             onClick={spin}
             disabled={isSpinning}
-            className={`w-24 h-24 md:w-28 md:h-28 rounded-full flex flex-col items-center justify-center transition-all duration-300 group ${isSpinning ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105 active:scale-95'}`}
+            className={`w-24 h-24 md:w-28 md:h-28 rounded-full cursor-pointer flex flex-col items-center justify-center transition-all duration-300 group ${isSpinning ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105 active:scale-95'}`}
             style={{ backgroundColor: currentModeData.colors[0] }}
           >
             <Play className={`mb-1 ${isSpinning ? 'animate-pulse' : ''}`} fill="white" />
@@ -395,10 +382,10 @@ export default function SpinWheelPage() {
 
       {/* Mobile Spin Button */}
       <div className="mt-8 md:hidden z-20 w-full px-4">
-        <button 
+        <button
           onClick={spin}
           disabled={isSpinning}
-          className={`w-full py-5 rounded-2xl flex items-center justify-center gap-3 font-black uppercase tracking-[0.2em] transition-all ${isSpinning ? 'opacity-50 cursor-not-allowed' : 'active:scale-[0.98]'}`}
+          className={`w-full py-5 rounded-2xl flex items-center justify-center gap-3 cursor-pointer font-black uppercase tracking-[0.2em] transition-all ${isSpinning ? 'opacity-50 cursor-not-allowed' : 'active:scale-[0.98]'}`}
           style={{ backgroundColor: currentModeData.colors[0] }}
         >
           <Play className={isSpinning ? 'animate-pulse' : ''} fill="white" />
@@ -408,7 +395,7 @@ export default function SpinWheelPage() {
 
       {/* Mode Title Display */}
       <div className="mt-8 text-center z-10">
-        <motion.h2 
+        <motion.h2
           key={mode}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -422,18 +409,18 @@ export default function SpinWheelPage() {
       <AnimatePresence>
         {showModal && result && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               className="bg-[#111] border border-white/10 p-8 rounded-3xl max-w-md w-full relative overflow-hidden"
             >
-              <div 
+              <div
                 className="absolute -top-24 -right-24 w-48 h-48 rounded-full blur-[60px] opacity-30"
                 style={{ backgroundColor: currentModeData.colors[0] }}
               />
 
-              <button 
+              <button
                 onClick={() => setShowModal(false)}
                 className="absolute top-4 right-4 p-2 hover:bg-white/5 rounded-full transition-colors"
               >
@@ -452,11 +439,11 @@ export default function SpinWheelPage() {
               </div>
 
               {result.image && (
-                <div className="relative w-full h-48 mb-6 rounded-2xl overflow-hidden border border-white/10">
-                  <Image 
-                    src={result.image} 
-                    alt={result.title} 
-                    fill 
+                <div className="relative w-full h-72 mb-6 rounded-2xl overflow-hidden border border-white/10">
+                  <Image
+                    src={result.image}
+                    alt={result.title}
+                    fill
                     className="object-cover"
                     referrerPolicy="no-referrer"
                   />
@@ -468,18 +455,18 @@ export default function SpinWheelPage() {
               </p>
 
               <div className="flex flex-col gap-3">
-                <button 
+                <button
                   onClick={() => setShowModal(false)}
                   className="w-full py-4 rounded-2xl font-bold uppercase tracking-widest transition-all hover:brightness-110 active:scale-[0.98]"
                   style={{ backgroundColor: currentModeData.colors[0] }}
                 >
                   Got it
                 </button>
-                
+
                 {result.link && (
-                  <a 
-                    href={result.link} 
-                    target="_blank" 
+                  <a
+                    href={result.link}
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2 py-2 text-xs font-mono opacity-50 hover:opacity-100 transition-opacity uppercase tracking-widest"
                   >
