@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --allyship-primary: #0d9488; /* Teal 600 */
+    --allyship-secondary: #0f172a; /* Slate 900 */
+    --growth-primary: #d97706; /* Amber 600 */
+    --growth-secondary: #451a03; /* Amber 950 */
+    --legacy-primary: #9333ea; /* Purple 600 */
+    --legacy-secondary: #2e1065; /* Purple 950 */
+  }
+}
+
+@keyframes clink {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-15deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes scroll-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes scroll-right {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+.pointer-clink {
+  animation: clink 0.1s ease-out;
+}
+
+.animate-scroll-left {
+  animation: scroll-left 40s linear infinite;
+}
+
+.animate-scroll-right {
+  animation: scroll-right 40s linear infinite;
+}
+
+.text-outline {
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.1);
+  color: transparent;
+}
