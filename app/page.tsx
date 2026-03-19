@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Users, TrendingUp, History, Play, Info, X, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import Image from 'next/image';
+import { useDrag } from '@use-gesture/react';
 import AvatarBackground from './components/AvatarBackground';
 
 
 type Mode = 'allyship' | 'growth' | 'legacy';
+const MODE_ORDER: Mode[] = ['legacy', 'allyship', 'growth'];
 
 interface Slice {
   label: string;
@@ -34,7 +36,7 @@ const MODES: Record<Mode, {
         label: "Ada Lovelace",
         title: "The First Visionary",
         detail: "In 1843, she wrote the first algorithm for a machine. She saw that computers could do more than math—they could create.",
-        image: "/ada-lovelace.png",
+        image: "/ada-lovelace.jpg",
         link: "https://en.wikipedia.org/wiki/Ada_Lovelace"
       },
       {
@@ -97,7 +99,7 @@ const MODES: Record<Mode, {
         label: "Dr. Bhavani Rao",
         title: "Equity in AI",
         detail: "(2026 Leader) A key voice at the AI Impact Summit, ensuring AI development includes rural and underrepresented communities.",
-        image: "/bhavani-rao.jpg.webp",
+        image: "/bhavani-rao.jpg",
         link: "https://en.wikipedia.org/wiki/Bhavani_Rao"
       },
     ]
@@ -151,6 +153,27 @@ export default function SpinWheelPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const currentRotation = useRef(0);
   const lastSliceIndex = useRef(-1);
+
+  // Gesture handling
+  const bind = useDrag(({ swipe: [sx] }: any) => {
+    if (isSpinning) return;
+    
+    const currentIndex = MODE_ORDER.indexOf(mode);
+    if (sx === 1) { // Swipe Right -> Next
+      const nextIndex = (currentIndex + 1) % MODE_ORDER.length;
+      setMode(MODE_ORDER[nextIndex]);
+      setResult(null);
+    } else if (sx === -1) { // Swipe Left -> Prev
+      const prevIndex = (currentIndex - 1 + MODE_ORDER.length) % MODE_ORDER.length;
+      setMode(MODE_ORDER[prevIndex]);
+      setResult(null);
+    }
+  }, {
+    swipe: {
+      distance: 30,
+      velocity: 0.1
+    }
+  });
 
   // Crypto random helper
   const getCryptoRandom = () => {
@@ -279,7 +302,11 @@ export default function SpinWheelPage() {
   const currentModeData = MODES[mode];
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white flex flex-col items-center justify-center p-6 md:p-4 font-sans overflow-x-hidden relative">
+    <main 
+      {...bind()}
+      className="min-h-screen bg-[#050505] text-white flex flex-col items-center justify-center p-6 md:p-4 font-sans overflow-x-hidden relative touch-action-none"
+      style={{ touchAction: 'none' }}
+    >
       {/* Scrolling Background */}
       <AvatarBackground />
 
@@ -321,6 +348,7 @@ export default function SpinWheelPage() {
               key={m}
               onClick={() => changeMode(m)}
               disabled={isSpinning}
+              aria-label={`Switch to ${M.title}`}
               className={`relative flex items-center cursor-pointer gap-2 px-6 py-3 rounded-xl transition-colors duration-300 ${isActive
                 ? 'text-black'
                 : 'text-white/60 hover:text-white'
@@ -360,6 +388,8 @@ export default function SpinWheelPage() {
             width={1000}
             height={1000}
             className="w-full h-full"
+            role="img"
+            aria-label="Spinning wheel with various tech icons and names"
             style={{ willChange: 'transform' }}
           />
           {/* Inner Shadow Overlay */}
@@ -371,7 +401,8 @@ export default function SpinWheelPage() {
           <button
             onClick={spin}
             disabled={isSpinning}
-            className={`w-24 h-24 md:w-28 md:h-28 rounded-full cursor-pointer flex flex-col items-center justify-center transition-all duration-300 group ${isSpinning ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105 active:scale-95'}`}
+            aria-label={isSpinning ? "Wheel is spinning" : "Spin the wheel"}
+            className={`w-24 h-24 md:w-28 md:h-28 rounded-full cursor-pointer flex flex-col items-center  justify-center transition-all duration-300 group ${isSpinning ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105 active:scale-95'}`}
             style={{ backgroundColor: currentModeData.colors[0] }}
           >
             <Play className={`mb-1 ${isSpinning ? 'animate-pulse' : ''}`} fill="white" />
@@ -381,11 +412,12 @@ export default function SpinWheelPage() {
       </div>
 
       {/* Mobile Spin Button */}
-      <div className="mt-8 md:hidden z-20 w-full px-4">
+      <div className="mt-8 md:hidden z-20 w-full px-4 ">
         <button
           onClick={spin}
           disabled={isSpinning}
-          className={`w-full py-5 rounded-2xl flex items-center justify-center gap-3 cursor-pointer font-black uppercase tracking-[0.2em] transition-all ${isSpinning ? 'opacity-50 cursor-not-allowed' : 'active:scale-[0.98]'}`}
+          aria-label={isSpinning ? "Wheel is spinning" : "Spin the wheel"}
+          className={`w-full py-5 rounded-2xl flex items-center  mx-auto justify-center max-w-md gap-3 cursor-pointer font-black uppercase tracking-[0.2em] transition-all ${isSpinning ? 'opacity-50 cursor-not-allowed' : 'active:scale-[0.98]'}`}
           style={{ backgroundColor: currentModeData.colors[0] }}
         >
           <Play className={isSpinning ? 'animate-pulse' : ''} fill="white" />
@@ -400,6 +432,7 @@ export default function SpinWheelPage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           className="text-2xl font-bold uppercase tracking-widest mb-1 italic"
+          aria-live="polite"
         >
           {currentModeData.title}
         </motion.h2>
@@ -422,7 +455,8 @@ export default function SpinWheelPage() {
 
               <button
                 onClick={() => setShowModal(false)}
-                className="absolute top-4 right-4 p-2 hover:bg-white/5 rounded-full transition-colors"
+                aria-label="Close result modal"
+                className="absolute  cursor-pointer top-4 right-4 p-2 hover:bg-white/5 rounded-full transition-colors"
               >
                 <X size={20} />
               </button>
@@ -439,12 +473,12 @@ export default function SpinWheelPage() {
               </div>
 
               {result.image && (
-                <div className="relative w-full h-72 mb-6 rounded-2xl overflow-hidden border border-white/10">
+                <div className="relative w-full h-108 mb-6 rounded-2xl overflow-hidden border border-white/10">
                   <Image
                     src={result.image}
                     alt={result.title}
                     fill
-                    className="object-cover"
+                    className="object-cover object-top"
                     referrerPolicy="no-referrer"
                   />
                 </div>
@@ -457,7 +491,7 @@ export default function SpinWheelPage() {
               <div className="flex flex-col gap-3">
                 <button
                   onClick={() => setShowModal(false)}
-                  className="w-full py-4 rounded-2xl font-bold uppercase tracking-widest transition-all hover:brightness-110 active:scale-[0.98]"
+                  className="w-full py-4 rounded-2xl cursor-pointer font-bold uppercase tracking-widest transition-all hover:brightness-110 active:scale-[0.98]"
                   style={{ backgroundColor: currentModeData.colors[0] }}
                 >
                   Got it

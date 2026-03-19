@@ -60,7 +60,7 @@ const ScrollingAvatarRow = ({ configs, direction, delay }: { configs: any[], dir
           <div key={i} className="w-16 h-16 md:w-28 md:h-28 flex-shrink-0  opacity-40 hover:grayscale-0 hover:opacity-100 transition-all duration-500">
             <Avatar
               {...config}
-              className="w-full h-full"
+              className="w-full h-full" style={{ contentVisiblity:'auto' }}
             />
           </div>
         ))}
@@ -84,7 +84,7 @@ export default function AvatarBackground() {
   }, []);
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 flex flex-col justify-around py-4 bg-[#050505]">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 flex flex-col justify-around py-4 bg-[#050505]" aria-hidden="true">
       {rows.map((rowConfigs, i) => (
         <ScrollingAvatarRow
           key={i}
